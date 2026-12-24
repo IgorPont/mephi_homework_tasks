@@ -12,4 +12,5 @@ __all__ = [
     "classical_ml",
     "ethics_of_AI",
     "implementation_ml_models",
+    "big_data"
 ]

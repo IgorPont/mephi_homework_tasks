@@ -110,4 +110,15 @@ sessions_tasks/classical_ml/session02/sber_auto_subscription/outputs/*
 sessions_tasks/classical_ml/session02/sber_auto_subscription/outputs/figures/*
 !sessions_tasks/classical_ml/session02/sber_auto_subscription/outputs/figures/.gitkeep
 
+# Сессионное задание по инфраструктуре Big Data
+sessions_tasks/big_data/session01/data/raw/*
+!sessions_tasks/big_data/session01/data/raw/.gitkeep
+sessions_tasks/big_data/session01/data/processed/*
+!sessions_tasks/big_data/session01/data/processed/.gitkeep
+# Служебные файлы Apache Spark
+**/spark-warehouse/
+**/artifacts/
+**/metastore_db/
+**/derby.log
+
 
