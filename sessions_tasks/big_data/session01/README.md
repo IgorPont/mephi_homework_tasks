@@ -9,9 +9,9 @@
 Исследовать метаданные рентгенограмм в PySpark, сопоставить распределение диагнозов
 по пациентам и снимкам, оценить полноту дат и ограничения временного анализа.
 
-Выполненный ноутбук и презентацию можно посмотреть прямо в репозитории.
+В репозитории доступны ноутбук, презентация и четыре графика с пояснениями.
 
-[Ноутбук](notebooks/01_covid_analysis.ipynb) | [Презентация, 3 слайда](presentation.pdf)
+[Ноутбук](notebooks/01_covid_analysis.ipynb) | [Презентация, 4 слайда](presentation.pdf)
 
 ## Структура проекта
 
@@ -66,7 +66,7 @@ PY
 
 ### 3. Загрузка данных
 
-Источник - [COVID-19 Image Data Collection](https://github.com/ieee8023/covid-chestxray-dataset),
+Источник - [COVID-19 Image Data Collection](https://github.com/ieee8023/covid-chestxray-dataset).
 
 Для работы нужен
 только [metadata.csv](https://raw.githubusercontent.com/ieee8023/covid-chestxray-dataset/master/metadata.csv).
@@ -106,13 +106,15 @@ poetry run jupyter lab sessions_tasks/big_data/session01/notebooks/01_covid_anal
 Ядро и рабочие процессы Spark используют корень репозитория для импорта sessions_tasks.
 В PyCharm можно открыть тот же ноутбук, выбрав интерпретатор Poetry и новое ядро.
 
-Для автоматической проверки с сохранением вывода в ноутбук из корня репозитория:
+Для полного запуска с проверкой результатов закройте ноутбук в редакторе и выполните
 
 ```bash
-poetry run jupyter nbconvert --to notebook --execute --inplace \
-  --ExecutePreprocessor.timeout=300 \
-  sessions_tasks/big_data/session01/notebooks/01_covid_analysis.ipynb
+poetry run python sessions_tasks/big_data/session01/run_notebook.py
 ```
+
+Скрипт заменит ноутбук после успешного выполнения всех кодовых ячеек и проверки
+пяти таблиц SQL и четырех встроенных графиков. PNG и каталоги Parquet обновляются
+по ходу выполнения. Если ядро завершится с ошибкой, исходный ноутбук сохранится.
 
 ### 5. Проверка правил обработки данных
 
