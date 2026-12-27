@@ -1,0 +1,111 @@
+# Дополнение к compose.yaml для локальной демонстрации
+services:
+  permissions:
+    image: busybox:1.37
+    network_mode: none
+    command: ["sh", "-ec", "chown 10001:10001 /events /alloy /loki"]
+    volumes:
+      - scoring_events:/events
+      - scoring_alloy:/alloy
+      - scoring_loki:/loki
+
+  api:
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    environment:
+      SCORING_EVENT_LOG: /events/api.log
+    volumes:
+      - scoring_events:/events
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=1GB
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - scoring_prometheus:/prometheus
+    ports: ["127.0.0.1:19090:9090"]
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command: ["--config.file=/etc/alertmanager/config.yml", "--storage.path=/alertmanager", "--cluster.listen-address="]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/config.yml:ro
+      - scoring_alerts:/alertmanager
+    ports: ["127.0.0.1:19093:9093"]
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.5.5
+    user: "10001:10001"
+    command: ["-config.file=/etc/scoring/loki.yml"]
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    volumes:
+      - ./monitoring/loki:/etc/scoring:ro
+      - scoring_loki:/loki
+    ports: ["127.0.0.1:13100:3100"]
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.10.2
+    user: "10001:10001"
+    command: ["run", "--storage.path=/alloy", "--server.http.listen-addr=0.0.0.0:12345", "/etc/alloy/config.alloy"]
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+      loki:
+        condition: service_started
+    volumes:
+      - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - scoring_events:/events:ro
+      - scoring_alloy:/alloy
+    restart: unless-stopped
+
+  # Используем уже собранный образ с драйвером PostgreSQL и prometheus-client
+  observer:
+    image: mephi-scoring-api:local
+    pull_policy: never
+    command: ["python", "/opt/observer.py"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      POSTGRES_PASSWORD: ${SCORING_PASSWORD:?Задайте SCORING_PASSWORD}
+    volumes:
+      - ./monitoring/observer.py:/opt/observer.py:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./monitoring/grafana/sources.yml:/etc/grafana/provisioning/datasources/scoring.yml:ro
+      - ./monitoring/grafana/provider.yml:/etc/grafana/provisioning/dashboards/scoring.yml:ro
+      - ./monitoring/grafana/dashboards:/var/lib/scoring:ro
+    ports: ["127.0.0.1:13000:3000"]
+    restart: unless-stopped
+
+volumes:
+  scoring_events:
+  scoring_loki:
+  scoring_alloy:
+  scoring_prometheus:
+  scoring_alerts:

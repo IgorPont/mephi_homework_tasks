@@ -1,0 +1,73 @@
+{
+    "decision": {
+        "mode": "demo",
+        "key": "3e454d6efdc001b0899e7e20bfd6c2161521a5b38a093657a40e46573b389990",
+        "status": "duplicate",
+        "reasons": [
+            "data",
+            "concept",
+            "decay"
+        ],
+        "new_rows": 0,
+        "extra": 600
+    },
+    "last": {
+        "primary": {
+            "roc_auc": 0.7712618374099911,
+            "average_precision": 0.5519642835960308,
+            "precision": 0.5108695652173914,
+            "recall": 0.5671191553544495,
+            "f1": 0.5375268048606148
+        },
+        "candidate": {
+            "roc_auc": 0.7732645080678004,
+            "average_precision": 0.5518166139179498,
+            "precision": 0.5107816711590296,
+            "recall": 0.5716440422322775,
+            "f1": 0.5395017793594306
+        },
+        "conversion": {
+            "rows": 3000,
+            "max_abs_error": 1.2665987014770508e-07,
+            "mean_abs_error": 2.438330604093153e-08,
+            "class_mismatches": 0
+        },
+        "accepted": true,
+        "sha256": "af16f53439c0cb648f0fc381c648294ba84522a9f808f14a0b80eaa8dc85a6da",
+        "version": "v4-3e454d6efdc0",
+        "mode": "demo",
+        "threshold": 0.2957730293273926,
+        "active": "7e71ca29844077a3427ed9f2900c97a0285f9a31ec9c70fc704d44aeb0d3b705",
+        "reasons": [
+            "data",
+            "concept",
+            "decay",
+            "data_arrival"
+        ],
+        "time": 1798402216.4923072
+    },
+    "incident": {
+        "time": 1798402229.6011305,
+        "window": {
+            "labels": 600,
+            "roc_auc": 0.40686976415016707,
+            "precision": 0.5555555555555556,
+            "recall": 0.08492569002123142,
+            "f1": 0.14732965009208104,
+            "decay": 0.36439207325982403,
+            "coverage": 0.9616666666666667,
+            "concept": 0.6860449135480163,
+            "rows": 600,
+            "features": 600,
+            "pairs": 600,
+            "mae": 0.000576740950345993,
+            "disagreement": 0.0,
+            "data": 0.5217391304347826
+        }
+    },
+    "health": {
+        "ok": 1,
+        "time": 1798402229.6047175,
+        "step": "plan"
+    }
+}

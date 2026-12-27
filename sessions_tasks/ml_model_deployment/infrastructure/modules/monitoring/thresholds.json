@@ -1,0 +1,14 @@
+{
+    "staging": {
+        "cpu_percent": 85,
+        "memory_percent": 90,
+        "storage_gib": 10,
+        "min_nodes": 1
+    },
+    "production": {
+        "cpu_percent": 75,
+        "memory_percent": 80,
+        "storage_gib": 50,
+        "min_nodes": 3
+    }
+}

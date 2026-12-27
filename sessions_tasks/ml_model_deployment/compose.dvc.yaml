@@ -1,0 +1,48 @@
+name: mephi-scoring-storage
+
+# Изолируем учебный S3 от хоста и основной сети приложения
+services:
+  minio:
+    build:
+      context: deployment/dvc
+      dockerfile: Minio.Dockerfile
+    environment:
+      MINIO_ROOT_USER: scoringlocal
+      MINIO_ROOT_PASSWORD: ${DVC_PASSWORD:?Запустите scripts.release}
+      MINIO_BROWSER: "off"
+    volumes:
+      - objects:/data
+    networks: [storage]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  dvc:
+    build:
+      context: ../..
+      dockerfile: sessions_tasks/ml_model_deployment/deployment/docker/Dockerfile
+      target: dvc
+    environment:
+      AWS_ACCESS_KEY_ID: scoringlocal
+      AWS_SECRET_ACCESS_KEY: ${DVC_PASSWORD:?Запустите scripts.release}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+    networks: [storage]
+    depends_on:
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./data:/input/data:ro
+      - ./artifacts:/input/artifacts:ro
+      - ./artifacts/dvc-release:/export
+    command: ["python", "/opt/transfer.py", "publish"]
+
+volumes:
+  objects:
+
+networks:
+  storage:
+    internal: true

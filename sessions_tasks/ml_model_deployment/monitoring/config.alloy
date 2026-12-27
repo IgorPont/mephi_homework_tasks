@@ -1,0 +1,19 @@
+// Обнаруживаем журнал повторно, даже если API еще не создал файл при старте
+local.file_match "events" {
+  path_targets = [
+    { __path__ = "/events/api.log", service = "scoring-api" },
+  ]
+  sync_period = "5s"
+}
+
+loki.source.file "scoring" {
+  targets       = local.file_match.events.targets
+  tail_from_end = false
+  forward_to    = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

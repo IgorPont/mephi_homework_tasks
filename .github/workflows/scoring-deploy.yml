@@ -1,0 +1,48 @@
+name: Credit scoring deployment
+
+"on":
+  workflow_call:
+    inputs:
+      target:
+        required: true
+        type: string
+      api:
+        required: true
+        type: string
+      frontend:
+        required: true
+        type: string
+      model:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-monitor:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (inputs.target == 'staging' || inputs.target == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Migrate, deploy, monitor and rollback on failure
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_B64 }}
+          NAMESPACE: scoring-${{ inputs.target }}
+          INGRESS_HOST: ${{ vars.INGRESS_HOST }}
+          API_IMAGE: ${{ inputs.api }}
+          FRONTEND_IMAGE: ${{ inputs.frontend }}
+          MODEL_SHA: ${{ inputs.model }}
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KUBECONFIG="$RUNNER_TEMP/scoring-kubeconfig"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "${KUBE_CONFIG:?Missing KUBE_CONFIG_B64}" | base64 -d > "$KUBECONFIG"
+          unset KUBE_CONFIG
+          python3 -m sessions_tasks.ml_model_deployment.ci.deploy

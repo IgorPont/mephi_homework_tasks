@@ -1,0 +1,11 @@
+# Изолированный проект Compose с динамическими портами вместо портов стенда
+services:
+  migrate:
+    image: scoring-api:candidate
+  api:
+    image: scoring-api:candidate
+    ports: !override ["127.0.0.1::8000"]
+  frontend:
+    image: scoring-frontend:candidate
+    pull_policy: never
+    ports: !override ["127.0.0.1::8501"]

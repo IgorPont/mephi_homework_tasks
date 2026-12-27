@@ -1,0 +1,35 @@
+# Подключаем третьим файлом только на стенде с учебными анкетами
+services:
+  drift:
+    build:
+      context: ../..
+      dockerfile: sessions_tasks/ml_model_deployment/drift/Dockerfile
+    environment:
+      POSTGRES_PASSWORD: ${SCORING_PASSWORD:?Задайте SCORING_PASSWORD}
+      PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=10000"
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./data/UCI_Credit_Card.csv:/app/data/UCI_Credit_Card.csv:ro
+      - ./artifacts/validation_onnx.json:/app/artifacts/validation_onnx.json:ro
+      - ./artifacts/validation_int8.json:/app/artifacts/validation_int8.json:ro
+      - ./artifacts/v3.onnx:/app/artifacts/v3.onnx:ro
+      - ./artifacts/v3_int8.onnx:/app/artifacts/v3_int8.onnx:ro
+    ports: ["127.0.0.1:19102:9102"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    cpus: 2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9102/metrics', timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+
+  prometheus:
+    volumes:
+      - ./drift/discovery:/etc/scoring:ro

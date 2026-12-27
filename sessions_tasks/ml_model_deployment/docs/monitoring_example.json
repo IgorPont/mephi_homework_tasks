@@ -1,0 +1,18 @@
+{
+    "cpu_percent": 79,
+    "memory_percent": 64,
+    "storage_gib": 6,
+    "nodes": {
+        "kind": "NodeList",
+        "items": [
+            {
+                "metadata": {"name": "cpu-a"},
+                "status": {"conditions": [{"type": "Ready", "status": "True"}]}
+            },
+            {
+                "metadata": {"name": "cpu-b"},
+                "status": {"conditions": [{"type": "Ready", "status": "True"}]}
+            }
+        ]
+    }
+}

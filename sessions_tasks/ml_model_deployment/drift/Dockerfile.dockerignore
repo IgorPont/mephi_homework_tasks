@@ -1,0 +1,7 @@
+**
+!poetry.lock
+!sessions_tasks/ml_model_deployment/deployment/docker/packages.py
+!sessions_tasks/ml_model_deployment/drift/*.py
+!sessions_tasks/ml_model_deployment/api/scoring.py
+!sessions_tasks/ml_model_deployment/api/storage.py
+!sessions_tasks/ml_model_deployment/models/dataset.py

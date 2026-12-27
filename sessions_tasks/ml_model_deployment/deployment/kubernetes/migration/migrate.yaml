@@ -1,0 +1,62 @@
+# Запускаем один раз перед обновлением API
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels:
+    app: migrate
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 180
+  template:
+    metadata:
+      labels:
+        app: migrate
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: migrate
+        image: mephi-scoring-api:dvc
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: 200m
+            memory: 128Mi
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        command:
+        - python
+        - -m
+        - alembic
+        - -c
+        - sessions_tasks/ml_model_deployment/api/alembic.ini
+        - upgrade
+        - head
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: scoring-db
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_USER
+          value: scoring
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 128Mi
+      restartPolicy: Never

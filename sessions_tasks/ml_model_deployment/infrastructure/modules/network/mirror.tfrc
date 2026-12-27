@@ -1,0 +1,7 @@
+# Профиль используется только во временном каталоге при запуске с --mirror
+provider_installation {
+  network_mirror {
+    url     = "https://terraform-mirror.yandexcloud.net/"
+    include = ["registry.terraform.io/yandex-cloud/yandex"]
+  }
+}

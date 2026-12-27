@@ -1,0 +1,133 @@
+{
+    "model": "v3",
+    "features": [
+        "LIMIT_BAL",
+        "SEX",
+        "EDUCATION",
+        "MARRIAGE",
+        "AGE",
+        "PAY_0",
+        "PAY_2",
+        "PAY_3",
+        "PAY_4",
+        "PAY_5",
+        "PAY_6",
+        "BILL_AMT1",
+        "BILL_AMT2",
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "BILL_AMT6",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT4",
+        "PAY_AMT5",
+        "PAY_AMT6"
+    ],
+    "threshold": 0.25877517461776733,
+    "dataset_sha256": "a0f0ab49d6326671d6cd83be5c88dcf18007025fe9a53ecd699119c871176ca1",
+    "onnx_sha256": "7e71ca29844077a3427ed9f2900c97a0285f9a31ec9c70fc704d44aeb0d3b705",
+    "onnx_bytes": 58249,
+    "opset": 18,
+    "versions": {
+        "torch": "2.14.0",
+        "onnx": "1.24.0",
+        "onnxruntime": "1.32.0"
+    },
+    "threads": 1,
+    "warmup": 30,
+    "repeats": 500,
+    "atol": 1e-05,
+    "comparison": {
+        "rows": 6000,
+        "max_abs_error": 1.2665987014770508e-07,
+        "mean_abs_error": 2.6261593788490245e-08,
+        "class_mismatches": 0
+    },
+    "torch_metrics": {
+        "roc_auc": 0.7696089111058397,
+        "average_precision": 0.5488100312004545,
+        "precision": 0.503785271851342,
+        "recall": 0.5516201959306707,
+        "f1": 0.5266187050359712
+    },
+    "onnx_metrics": {
+        "roc_auc": 0.7696089917370725,
+        "average_precision": 0.548811026480079,
+        "precision": 0.503785271851342,
+        "recall": 0.5516201959306707,
+        "f1": 0.5266187050359712
+    },
+    "batches": [
+        {
+            "comparison": {
+                "rows": 1,
+                "max_abs_error": 0.0,
+                "mean_abs_error": 0.0,
+                "class_mismatches": 0
+            },
+            "torch": {
+                "batch": 1,
+                "p50_ms": 0.017625,
+                "p95_ms": 0.018166,
+                "p99_ms": 0.01837584,
+                "rows_per_second": 58856.253488704424
+            },
+            "onnx": {
+                "batch": 1,
+                "p50_ms": 0.004167,
+                "p95_ms": 0.004671149999999996,
+                "p99_ms": 0.005375,
+                "rows_per_second": 236144.23689989845
+            },
+            "speedup_p50": 4.229661627069834
+        },
+        {
+            "comparison": {
+                "rows": 32,
+                "max_abs_error": 7.264316082000732e-08,
+                "mean_abs_error": 2.764863893389702e-08,
+                "class_mismatches": 0
+            },
+            "torch": {
+                "batch": 32,
+                "p50_ms": 0.0215,
+                "p95_ms": 0.02241605,
+                "p99_ms": 0.02266642,
+                "rows_per_second": 1503526.0975951946
+            },
+            "onnx": {
+                "batch": 32,
+                "p50_ms": 0.012125,
+                "p95_ms": 0.012375,
+                "p99_ms": 0.015958,
+                "rows_per_second": 2617505.978138263
+            },
+            "speedup_p50": 1.7731958762886595
+        },
+        {
+            "comparison": {
+                "rows": 256,
+                "max_abs_error": 8.940696716308594e-08,
+                "mean_abs_error": 2.7575879357755184e-08,
+                "class_mismatches": 0
+            },
+            "torch": {
+                "batch": 256,
+                "p50_ms": 0.040291,
+                "p95_ms": 0.041042,
+                "p99_ms": 0.04166825,
+                "rows_per_second": 6451866.880445244
+            },
+            "onnx": {
+                "batch": 256,
+                "p50_ms": 0.075959,
+                "p95_ms": 0.07975209999999999,
+                "p99_ms": 0.08421134,
+                "rows_per_second": 3362732.106344196
+            },
+            "speedup_p50": 0.5304308903487408
+        }
+    ]
+}

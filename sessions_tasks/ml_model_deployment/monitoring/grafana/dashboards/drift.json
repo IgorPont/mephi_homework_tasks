@@ -1,0 +1,467 @@
+{
+  "uid": "scoring-drift",
+  "title": "Скоринг | Дрифт и версии",
+  "tags": [
+    "scoring"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "Europe/Moscow",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Рабочее окно | объем",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"live\",measure=~\"rows|features|labels\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Рабочее окно | качество",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"live\",measure=~\"roc_auc|precision|recall|f1\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Рабочее окно | сдвиг и снижение ROC-AUC",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"live\",measure=~\"data|concept|decay\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Тень | отклонение и смена решения",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"live|shadow\",measure=~\"mae|disagreement\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Демо | доля признаков со сдвигом",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"stable|shift\",measure=~\"data\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Демо | инверсия исходов",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"stable|inverted\",measure=~\"concept|decay|roc_auc\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "A и B | число участников",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"A|B\",measure=~\"labels\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "A и B | качество",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"A|B\",measure=~\"roc_auc|f1|precision|recall\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Проверка | 1 означает успех",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"system\",measure=~\"ok\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Рабочее окно | покрытие групп риска",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_monitor{scenario=~\"live\",measure=~\"coverage\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{scenario}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Недостаточно данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}

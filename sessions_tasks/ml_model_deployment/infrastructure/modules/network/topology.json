@@ -1,0 +1,14 @@
+{
+    "staging": {
+        "zones": ["ru-central1-a"],
+        "nodes": "10.10.0.0/16",
+        "pods": "10.11.0.0/16",
+        "services": "10.12.0.0/16"
+    },
+    "production": {
+        "zones": ["ru-central1-a", "ru-central1-b", "ru-central1-d"],
+        "nodes": "10.20.0.0/16",
+        "pods": "10.21.0.0/16",
+        "services": "10.22.0.0/16"
+    }
+}

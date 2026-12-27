@@ -1,0 +1,385 @@
+{
+  "uid": "scoring-training",
+  "title": "Скоринг | Переобучение",
+  "tags": [
+    "scoring"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "Europe/Moscow",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Последний шаг | 1 означает успех",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"ok\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Новые уникальные анкеты",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"new_rows\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Учебное окно | доля сдвига и изменение качества",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"data|concept|decay\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Теневой расчет | число сравнений",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"pairs\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "ROC-AUC | основная и кандидат",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"primary_roc_auc|candidate_roc_auc\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "F1 | основная и кандидат",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"primary_f1|candidate_f1\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Допуск к рассмотрению | 1 означает допуск",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"accepted\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Повторный снимок | 1 означает пропуск",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "scoring-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scoring_training{measure=~\"duplicate\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "scoring-prom"
+          },
+          "legendFormat": "{{mode}} | {{measure}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет завершенных расчетов",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}

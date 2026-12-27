@@ -1,0 +1,15 @@
+# В режиме без авторизации Loki использует tenant fake
+groups:
+  - name: scoring-logs
+    interval: 15s
+    rules:
+      - alert: ScoringDatabaseError
+        expr: 'sum(count_over_time({service="scoring-api"} |= "database_error" [2m])) > 0'
+        labels: {severity: critical}
+        annotations:
+          summary: Ошибка обращения к PostgreSQL в журнале API
+      - alert: ScoringInvalidInput
+        expr: 'sum(count_over_time({service="scoring-api"} | json | status="422" | __error__="" [5m])) >= 5'
+        labels: {severity: warning}
+        annotations:
+          summary: Не менее пяти ошибок формата входных данных за пять минут

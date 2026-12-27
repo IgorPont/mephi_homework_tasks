@@ -1,0 +1,15 @@
+**
+!poetry.lock
+!sessions_tasks/ml_model_deployment/deployment/docker/packages.py
+!sessions_tasks/ml_model_deployment/api/*.py
+!sessions_tasks/ml_model_deployment/api/alembic.ini
+!sessions_tasks/ml_model_deployment/api/migrations/env.py
+!sessions_tasks/ml_model_deployment/api/migrations/versions/*.py
+!sessions_tasks/ml_model_deployment/artifacts/v3.onnx
+!sessions_tasks/ml_model_deployment/artifacts/validation_onnx.json
+!sessions_tasks/ml_model_deployment/frontend/app.py
+!sessions_tasks/ml_model_deployment/frontend/example.csv
+!sessions_tasks/ml_model_deployment/deployment/dvc/transfer.py
+!sessions_tasks/ml_model_deployment/deployment/dvc/release.json
+!sessions_tasks/ml_model_deployment/artifacts/dvc-release/files/md5/**
+!sessions_tasks/ml_model_deployment/deployment/dvc/pointers/*.dvc

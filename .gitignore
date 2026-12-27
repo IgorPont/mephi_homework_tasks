@@ -121,4 +121,26 @@ sessions_tasks/big_data/session01/data/processed/*
 **/metastore_db/
 **/derby.log
 
+# --- Автоматизация процессов доставки и развертывания моделей ML ---
 
+# Разрешаем отслеживание директории с результатами экспериментов
+!/sessions_tasks/ml_model_deployment/artifacts/
+# По умолчанию исключаем все содержимое директории
+/sessions_tasks/ml_model_deployment/artifacts/*
+# Результаты обучения нейронной сети
+!/sessions_tasks/ml_model_deployment/artifacts/training.json
+# Результаты сравнительного тестирования CPU и GPU
+!/sessions_tasks/ml_model_deployment/artifacts/benchmark_torch.json
+# Результаты конвертации и валидации ONNX
+!/sessions_tasks/ml_model_deployment/artifacts/validation_onnx.json
+# Результаты квантизации модели INT8
+!/sessions_tasks/ml_model_deployment/artifacts/validation_int8.json
+# Результаты нагрузочного тестирования моделей на CPU
+!/sessions_tasks/ml_model_deployment/artifacts/load_test.json
+# Продолжительная нагрузка ONNX FP32 на CPU
+!/sessions_tasks/ml_model_deployment/artifacts/sustained_load.json
+# Результаты локальной проверки инфраструктуры Terraform
+!/sessions_tasks/ml_model_deployment/artifacts/infrastructure_validation.json
+
+# Локальные настройки приложения кредитного скоринга
+/sessions_tasks/ml_model_deployment/.env

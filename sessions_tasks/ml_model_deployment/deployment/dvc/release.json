@@ -1,0 +1,17 @@
+{
+    "UCI_Credit_Card.csv": {
+        "sha256": "a0f0ab49d6326671d6cd83be5c88dcf18007025fe9a53ecd699119c871176ca1"
+    },
+    "v3.pt": {
+        "sha256": "5fea311633b872e7fdc7fd0a751d41f0f4ab9fffed3b8b7bfbb8fe7d9dc33857"
+    },
+    "v3.onnx": {
+        "sha256": "7e71ca29844077a3427ed9f2900c97a0285f9a31ec9c70fc704d44aeb0d3b705"
+    },
+    "v3_int8.onnx": {
+        "sha256": "0c6038ac6e05837f4b2e1e04cf9e2b5784e7bdd9d3f2ed9c9189ae96fab674e6"
+    },
+    "validation_onnx.json": {
+        "sha256": "b8613373238f244dc3042996f943ab9067c13cb05aaaa896e4dd98391f48d1ec"
+    }
+}

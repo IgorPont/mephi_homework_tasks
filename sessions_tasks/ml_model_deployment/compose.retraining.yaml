@@ -1,0 +1,71 @@
+# Метаданные Airflow и кандидаты хранятся отдельно от PostgreSQL скоринга
+services:
+  training-init:
+    image: busybox:1.37
+    network_mode: none
+    command: ["sh", "-ec", "chown 50000:0 /airflow && chown 10001:10001 /registry && chmod 700 /registry"]
+    volumes:
+      - scoring_airflow:/airflow
+      - scoring_candidates:/registry
+
+  trainer:
+    build:
+      context: ../..
+      dockerfile: sessions_tasks/ml_model_deployment/retraining/Dockerfile
+    depends_on:
+      training-init:
+        condition: service_completed_successfully
+      drift:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${SCORING_PASSWORD:?Задайте SCORING_PASSWORD}
+      PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=30000"
+    volumes:
+      - scoring_candidates:/registry
+      - ./data/UCI_Credit_Card.csv:/app/data/UCI_Credit_Card.csv:ro
+      - ./artifacts/validation_onnx.json:/app/artifacts/validation_onnx.json:ro
+      - ./artifacts/validation_int8.json:/app/artifacts/validation_int8.json:ro
+      - ./artifacts/v3.onnx:/app/artifacts/v3.onnx:ro
+      - ./artifacts/v3_int8.onnx:/app/artifacts/v3_int8.onnx:ro
+    read_only: true
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 3g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9103/metrics',timeout=5)"]
+      interval: 10s
+      timeout: 7s
+      retries: 12
+
+  airflow:
+    image: apache/airflow:2.11.0-python3.12
+    command: standalone
+    environment:
+      AIRFLOW_HOME: /opt/airflow/state
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: "1"
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "15"
+      AIRFLOW__CORE__PARALLELISM: "1"
+    depends_on:
+      trainer:
+        condition: service_healthy
+    volumes:
+      - scoring_airflow:/opt/airflow/state
+      - ./retraining/dags:/opt/airflow/dags:ro
+    ports: ["127.0.0.1:18080:8080"]
+    mem_limit: 2g
+    restart: unless-stopped
+
+  prometheus:
+    volumes:
+      - ./retraining/discovery:/etc/retraining:ro
+volumes:
+  scoring_airflow:
+  scoring_candidates:

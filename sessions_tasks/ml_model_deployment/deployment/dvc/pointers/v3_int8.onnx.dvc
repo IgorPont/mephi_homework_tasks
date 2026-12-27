@@ -1,0 +1,5 @@
+outs:
+- md5: a4b0462415da9568fc14177312413ddf
+  size: 22607
+  hash: md5
+  path: v3_int8.onnx

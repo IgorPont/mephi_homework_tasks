@@ -1,0 +1,158 @@
+name: Credit scoring CI and CD
+
+# Общий репозиторий содержит задания по другим дисциплинам
+"on":
+  push:
+    branches: [main]
+    paths:
+      - sessions_tasks/ml_model_deployment/**
+      - .github/workflows/scoring*.yml
+      - pyproject.toml
+      - poetry.lock
+  pull_request:
+    paths:
+      - sessions_tasks/ml_model_deployment/**
+      - .github/workflows/scoring*.yml
+      - pyproject.toml
+      - poetry.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scoring-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TASK: sessions_tasks/ml_model_deployment
+  MODULE: sessions_tasks.ml_model_deployment
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      model: ${{ steps.model.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Train, convert and build
+        id: model
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          bash "$TASK/ci/install.sh"
+          python -m "$MODULE.ci.build" "$RUNNER_TEMP/images"
+          echo "sha=$(jq -er .onnx_sha256 "$RUNNER_TEMP/images/validation_onnx.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoring-images-${{ github.run_id }}
+          path: ${{ runner.temp }}/images
+          retention-days: 2
+          if-no-files-found: error
+          overwrite: true
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: scoring-images-${{ github.run_id }}
+          path: ${{ runner.temp }}/images
+      - name: Quality and manifests
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          bash "$TASK/ci/install.sh"
+          bash "$TASK/ci/check.sh"
+      - name: PostgreSQL, Alembic, API and Streamlit
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          docker load -i "$RUNNER_TEMP/images/api.tar"
+          docker load -i "$RUNNER_TEMP/images/frontend.tar"
+          python -m "$MODULE.ci.smoke" "$RUNNER_TEMP/images/validation_onnx.json"
+
+  security:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: scoring-images-${{ github.run_id }}
+          path: ${{ runner.temp }}/images
+      - name: Trivy
+        run: bash "$TASK/ci/scan.sh" "$RUNNER_TEMP/images"
+
+  publish:
+    needs: [test, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SCORING_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api: ${{ steps.images.outputs.api }}
+      frontend: ${{ steps.images.outputs.frontend }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: scoring-images-${{ github.run_id }}
+          path: ${{ runner.temp }}/images
+      - name: Publish tested images
+        id: images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for name in api frontend; do
+            repo="ghcr.io/${GITHUB_REPOSITORY,,}/scoring-$name"
+            tag="$repo:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            docker load -i "$RUNNER_TEMP/images/$name.tar"
+            docker tag "scoring-$name:candidate" "$tag"
+            docker push "$tag"
+            digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$tag")
+            [[ "$digest" == "$repo@sha256:"* ]]
+            echo "$name=$digest" >> "$GITHUB_OUTPUT"
+          done
+
+  staging:
+    needs: [build, publish]
+    if: vars.SCORING_STAGING == 'true'
+    uses: ./.github/workflows/scoring-deploy.yml
+    with:
+      target: staging
+      api: ${{ needs.publish.outputs.api }}
+      frontend: ${{ needs.publish.outputs.frontend }}
+      model: ${{ needs.build.outputs.model }}
+
+  production:
+    needs: [build, publish, staging]
+    if: vars.SCORING_PRODUCTION == 'true'
+    uses: ./.github/workflows/scoring-deploy.yml
+    with:
+      target: production
+      api: ${{ needs.publish.outputs.api }}
+      frontend: ${{ needs.publish.outputs.frontend }}
+      model: ${{ needs.build.outputs.model }}

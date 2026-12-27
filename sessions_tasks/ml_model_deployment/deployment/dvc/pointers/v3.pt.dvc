@@ -1,0 +1,5 @@
+outs:
+- md5: 1d977ae7c642e835275a02e638e4f844
+  size: 49543
+  hash: md5
+  path: v3.pt

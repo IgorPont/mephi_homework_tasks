@@ -1,0 +1,81 @@
+{
+    "terraform": "1.13.5",
+    "platform": "linux_arm64",
+    "provider": "0.272.0",
+    "warnings": 0,
+    "passed": 16,
+    "suites": {
+        "network": [
+            "staging_network",
+            "production_network",
+            "reject_unknown_environment"
+        ],
+        "kubernetes": [
+            "private_cluster",
+            "least_privilege",
+            "gpu_training"
+        ],
+        "storage": [
+            "private_state",
+            "dvc_roles",
+            "reject_unknown_purpose"
+        ],
+        "bootstrap": [
+            "staging_state",
+            "production_state"
+        ],
+        "monitoring": [
+            "staging_dashboards",
+            "production_queries",
+            "reader_permissions"
+        ],
+        "stack": [
+            "staging_stack",
+            "production_stack"
+        ]
+    },
+    "topology": {
+        "staging": {
+            "zones": [
+                "ru-central1-a"
+            ],
+            "nodes": "10.10.0.0/16",
+            "pods": "10.11.0.0/16",
+            "services": "10.12.0.0/16"
+        },
+        "production": {
+            "zones": [
+                "ru-central1-a",
+                "ru-central1-b",
+                "ru-central1-d"
+            ],
+            "nodes": "10.20.0.0/16",
+            "pods": "10.21.0.0/16",
+            "services": "10.22.0.0/16"
+        }
+    },
+    "thresholds": {
+        "staging": {
+            "cpu_percent": 85,
+            "memory_percent": 90,
+            "storage_gib": 10,
+            "min_nodes": 1
+        },
+        "production": {
+            "cpu_percent": 75,
+            "memory_percent": 80,
+            "storage_gib": 50,
+            "min_nodes": 3
+        }
+    },
+    "checks": [
+        "Диапазоны VPC, Pod и Service не пересекаются",
+        "Ключи состояния соответствуют окружениям",
+        "Минимум узлов согласован с числом зон CPU",
+        "Контейнер без сети и томов, с файловой системой только для чтения",
+        "В явных правилах ingress нет общего CIDR для всего интернета"
+    ],
+    "sha256": "c5d28a5d84d5d6effbb59217043ac6edfb83c92ff4a7ec763dd7f08967f9af36",
+    "source": "Локальный запуск Docker Compose",
+    "generated_at": "2026-12-27T17:09:24+00:00"
+}

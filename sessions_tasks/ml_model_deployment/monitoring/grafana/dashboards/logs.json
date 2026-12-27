@@ -1,0 +1,145 @@
+{
+  "uid": "scoring-logs",
+  "title": "Скоринг | Журнал API",
+  "tags": [
+    "scoring"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "Europe/Moscow",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "События HTTP за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "scoring-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (count_over_time({service=\"scoring-api\"} | json | status!=\"\" | __error__=\"\" [5m]))",
+          "datasource": {
+            "type": "loki",
+            "uid": "scoring-loki"
+          },
+          "legendFormat": "HTTP {{status}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Ошибки БД за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "scoring-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({service=\"scoring-api\"} |= \"database_error\" [5m])) or vector(0)",
+          "datasource": {
+            "type": "loki",
+            "uid": "scoring-loki"
+          },
+          "legendFormat": "Ошибки"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Журнал | trace соответствует X-Request-ID",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "scoring-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"scoring-api\"}",
+          "datasource": {
+            "type": "loki",
+            "uid": "scoring-loki"
+          },
+          "legendFormat": ""
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    }
+  ]
+}

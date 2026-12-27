@@ -1,0 +1,45 @@
+{
+    "model": "v3",
+    "torch": "2.14.0",
+    "seed": 42,
+    "features": [
+        "LIMIT_BAL",
+        "SEX",
+        "EDUCATION",
+        "MARRIAGE",
+        "AGE",
+        "PAY_0",
+        "PAY_2",
+        "PAY_3",
+        "PAY_4",
+        "PAY_5",
+        "PAY_6",
+        "BILL_AMT1",
+        "BILL_AMT2",
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "BILL_AMT6",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT4",
+        "PAY_AMT5",
+        "PAY_AMT6"
+    ],
+    "sha256": "a0f0ab49d6326671d6cd83be5c88dcf18007025fe9a53ecd699119c871176ca1",
+    "rows": [
+        19200,
+        4800,
+        6000
+    ],
+    "epoch": 13,
+    "threshold": 0.25877517461776733,
+    "test": {
+        "roc_auc": 0.7696089111058397,
+        "average_precision": 0.5488100312004545,
+        "precision": 0.503785271851342,
+        "recall": 0.5516201959306707,
+        "f1": 0.5266187050359712
+    }
+}

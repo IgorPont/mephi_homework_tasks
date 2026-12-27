@@ -1,0 +1,88 @@
+groups:
+  - name: scoring
+    rules:
+      - alert: ScoringTargetDown
+        expr: up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: Prometheus не получает метрики компонента
+      - alert: ScoringNotReady
+        expr: scoring_probe_success == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: Проверка готовности сервиса завершилась ошибкой
+      - alert: ScoringErrorRate
+        expr: |
+          sum(rate(scoring_requests_total{route=~"/api/.*",status=~"5.."}[5m]))
+          / sum(rate(scoring_requests_total{route=~"/api/.*"}[5m])) > 0.05
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: Более 5% ответов API имеют код 5xx
+      - alert: ScoringLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(scoring_request_seconds_bucket{route=~"/api/v1/predict.*"}[5m])
+          )) > 0.5
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Задержка p95 скоринга выше 500 мс
+      - alert: ScoringMemory
+        expr: process_resident_memory_bytes{job="scoring"} > 429496729
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: RSS процесса API превысил 80% лимита 512 МиБ
+  - name: scoring_quality
+    rules:
+      - alert: ScoringDataDrift
+        expr: scoring_monitor{scenario="live",measure="data"} >= 0.30
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Сдвиг обнаружен минимум у 30% признаков
+      - alert: ScoringConceptDrift
+        expr: scoring_monitor{scenario="live",measure="concept"} >= 0.10
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Изменилась частота дефолта внутри групп риска
+      - alert: ScoringQualityDecay
+        expr: scoring_monitor{scenario="live",measure="decay"} >= 0.05
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: ROC-AUC ниже контрольного минимум на 0.05
+      - alert: ScoringMonitorFailed
+        expr: |
+          scoring_monitor{scenario="system",measure="ok"} == 0
+          or time() - scoring_monitor{scenario="system",measure="updated"} > 300
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: Нет свежего расчета качества
+  - name: scoring_training
+    rules:
+      - alert: ScoringTrainingFailed
+        expr: scoring_training{measure="ok"} == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Ошибка обработки шага переобучения
+      - alert: ScoringTrainingStale
+        expr: time() - scoring_training{mode="live",measure="updated"} > 93600
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Нет суточного расчета более 26 часов
+      - alert: ScoringReplayDrift
+        expr: |
+          scoring_training{mode="demo",measure="data"} >= 0.30
+          and on(mode) scoring_training{mode="demo",measure="replay_active"} == 1
+        for: 20s
+        labels: {severity: warning}
+        annotations:
+          summary: Учебная проверка дрейфа на изолированной выборке
