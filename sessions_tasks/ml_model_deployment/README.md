@@ -29,7 +29,8 @@
   API, [Streamlit](docs/screenshots/model.png) и PostgreSQL.
   Проверены [восстановление пяти файлов через DVC и схемы 17 ресурсов Kubernetes](docs/evidence/CHECKS.md#delivery).
 - [x] **[4. CI/CD](#ci)**. Настроены [сборка](../../.github/workflows/scoring.yml)
-  и [доставка](../../.github/workflows/scoring-deploy.yml). В [запуске №2](https://github.com/IgorPont/mephi_homework_tasks/actions/runs/52169997817)
+  и [доставка](../../.github/workflows/scoring-deploy.yml).
+  В [запуске №2](https://github.com/IgorPont/mephi_homework_tasks/actions/runs/52169997817)
   успешно прошли сборка, тесты и проверка безопасности.
 - [x] **[5. Мониторинг](#monitoring)**.
   Проверены [метрики инференса](docs/screenshots/api.png), [журнал Loki](docs/screenshots/loki.png)
@@ -58,7 +59,7 @@ Terraform проверен с подменой провайдера, Kubernetes 
 | [1. Модель](#model)          | Обучение, CPU/GPU, ONNX, INT8 и нагрузка                    | [Код](models/) · [Методика](docs/BENCHMARK.md#run)                                                                         | [Сравнение](docs/BENCHMARK.md) · [Длительная нагрузка](artifacts/sustained_load.json)                          |
 | [2. Инфраструктура](#infra)  | Сети, Kubernetes, хранилище и мониторинг для двух окружений | [Terraform](infrastructure/main.tf) · [Запуск](docs/INFRASTRUCTURE.md)                                                     | [16 сценариев](docs/INFRASTRUCTURE_REPORT.md) · [JSON](artifacts/infrastructure_validation.json)               |
 | [3. Доставка](#delivery)     | API, интерфейс, PostgreSQL, DVC и Kubernetes                | [API](docs/API.md) · [Доставка](docs/DELIVERY.md)                                                                          | [Восстановление и 17 манифестов](docs/evidence/CHECKS.md#delivery) · [Версия](deployment/dvc/release.json)     |
-| [4. CI/CD](#ci)              | Проверки, сборка образов и условия публикации               | [CI](../../.github/workflows/scoring.yml) · [CD](../../.github/workflows/scoring-deploy.yml) · [Инструкция](docs/CI_CD.md) | [GitHub Actions](docs/screenshots/actions-summary.png) · [Локальный прогон](docs/evidence/CHECKS.md#ci)                                                         |
+| [4. CI/CD](#ci)              | Проверки, сборка образов и условия публикации               | [CI](../../.github/workflows/scoring.yml) · [CD](../../.github/workflows/scoring-deploy.yml) · [Инструкция](docs/CI_CD.md) | [GitHub Actions](docs/screenshots/actions-summary.png) · [Локальный прогон](docs/evidence/CHECKS.md#ci)        |
 | [5. Мониторинг](#monitoring) | Метрики, журналы и доставка уведомлений                     | [Конфигурация](monitoring/) · [Инструкция](docs/MONITORING.md)                                                             | [30 запросов и алерт](docs/evidence/CHECKS.md#monitoring)                                                      |
 | [6. Дрифт](#drift)           | Evidently, A/B и теневое сравнение                          | [Код](drift/) · [Методика](docs/DRIFT.md)                                                                                  | [Метрики по сценариям](docs/evidence/drift.json)                                                               |
 | [7. Переобучение](#training) | Триггеры, обучение, проверка и регистрация                  | [DAG](retraining/dags/credit_retraining.py) · [Критерии](docs/RETRAINING.md)                                               | [Кандидат и повторный запуск](docs/evidence/retraining.json) · [Итог тестов](docs/evidence/CHECKS.md#training) |
@@ -177,15 +178,18 @@ sh sessions_tasks/ml_model_deployment/scripts/check_manifests.sh
 
 ### GitHub Actions | Запуск №2
 
-После отправки [коммита b726494](https://github.com/IgorPont/mephi_homework_tasks/commit/b726494eeaa43e9397c2c3d401151ff7d73831de)
-в `main` [запуск №2](https://github.com/IgorPont/mephi_homework_tasks/actions/runs/52169997817) завершился со статусом **Success** за **5 мин 48 с**.
+После
+отправки [коммита b726494](https://github.com/IgorPont/mephi_homework_tasks/commit/b726494eeaa43e9397c2c3d401151ff7d73831de)
+в
+`main` [запуск №2](https://github.com/IgorPont/mephi_homework_tasks/actions/runs/52169997817)
+завершился со статусом **Success** за **5 мин 48 с**.
 Значок в начале README показывает текущий статус ветки. Снимки фиксируют этот запуск.
 
-| Задание | Что проверено | Время |
-| --- | --- | ---: |
-| `build` | Обучение, экспорт ONNX и сборка образов API и Streamlit | 2 мин 59 с |
-| `test` | Проверки кода, манифестов и взаимодействия сервисов | 2 мин 34 с |
-| `security` | Сканирование образов Trivy | 46 с |
+| Задание    | Что проверено                                           |      Время |
+|------------|---------------------------------------------------------|-----------:|
+| `build`    | Обучение, экспорт ONNX и сборка образов API и Streamlit | 2 мин 59 с |
+| `test`     | Проверки кода, манифестов и взаимодействия сервисов     | 2 мин 34 с |
+| `security` | Сканирование образов Trivy                              |       46 с |
 
 После сборки задания `test` и `security` выполнялись параллельно.
 Задания `publish`, `staging` и `production` получили статус `Skipped`.
