@@ -144,3 +144,8 @@ sessions_tasks/big_data/session01/data/processed/*
 
 # Локальные настройки приложения кредитного скоринга
 /sessions_tasks/ml_model_deployment/.env
+
+# --- Сессионное задание "SQL и базы данных" ---
+
+# Локальные параметры подключения к учебной базе PostgreSQL
+/sessions_tasks/sql_and_databases/**/database.local.toml

@@ -14,4 +14,5 @@ __all__ = [
     "implementation_ml_models",
     "big_data",
     "ml_model_deployment",
+    "sql_and_databases",
 ]
